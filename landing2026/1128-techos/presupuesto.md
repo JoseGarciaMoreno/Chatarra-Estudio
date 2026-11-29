@@ -55,11 +55,4 @@ con masilla epoxi bicomponente descrita en este presupuesto.
 - Si contiene amianto, cualquier actuación debe ajustarse al
   Real Decreto 396/2006 y a los requisitos aplicables para trabajos
   con riesgo de exposición al amianto.
-```
-
-
-
-El germen del proyecto ...
-
-https://chatarra-estudio.github.io/  
 
