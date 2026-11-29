@@ -52,7 +52,4 @@ con masilla epoxi bicomponente descrita en este presupuesto.
   mediante esta valoración económica.
 - El fibrocemento antiguo puede contener amianto. Debe verificarse
   su composición antes de cualquier nueva intervención.
-- Si contiene amianto, cualquier actuación debe ajustarse al
-  Real Decreto 396/2006 y a los requisitos aplicables para trabajos
-  con riesgo de exposición al amianto.
 
