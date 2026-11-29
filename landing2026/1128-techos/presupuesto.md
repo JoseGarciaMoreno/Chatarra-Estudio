@@ -20,6 +20,10 @@
 | Agujero 4 | 1 | 60 x 60 cm | 0,36 m² |
 | **TOTAL** | **8** | | **2,88 m²** |
 
+
+
+------------------------------------------------------------------------------------------------
+
 ### 2. Cuadro de precios y mediciones
 
 | Nº | Descripción de los trabajos | Referencia CYPE | Ud. | Medición | Precio unitario (€) | Importe (€) |
