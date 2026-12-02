@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatarra Estudio – Web Updater</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; color: #ddd; font-family: 'Courier New', monospace; min-height: 100vh; }
+
+  header {
+    background: #1a1a1a; border-bottom: 3px solid #e94560;
+    padding: 16px 20px; display: flex; align-items: center; gap: 12px;
+  }
+  .badge { background: #e94560; color: white; font-weight: bold; font-size: 16px; padding: 6px 14px; letter-spacing: 2px; }
+  header h1 { font-size: 15px; color: #e94560; }
+  header p  { font-size: 10px; color: #666; letter-spacing: 1px; }
+
+  .container { max-width: 780px; margin: 0 auto; padding: 24px 16px; }
+
+  .card {
+    background: #1a1a1a; border: 1px solid #222;
+    border-left: 4px solid #e94560; padding: 22px; margin-bottom: 18px;
+  }
+  .card-title { font-size: 11px; color: #e94560; letter-spacing: 2px; margin-bottom: 18px; }
+
+  label { display: block; font-size: 10px; color: #777; letter-spacing: 1px; margin-bottom: 5px; margin-top: 14px; }
+  input {
+    width: 100%; background: #0d0d0d; border: 1px solid #333;
+    color: #ddd; padding: 9px 11px; font-size: 12px;
+    font-family: 'Courier New', monospace; outline: none;
+  }
+  input:focus { border-color: #e94560; }
+  input:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media(max-width:520px){ .row2 { grid-template-columns: 1fr; } }
+
+  .section { margin-top: 16px; border: 1px solid #252525; background: #141414; }
+  .section-header { display: flex; align-items: center; border-bottom: 1px solid #252525; }
+  .section-label { font-size: 10px; color: #666; letter-spacing: 1px; padding: 9px 12px; flex: 1; }
+  .toggle-btns { display: flex; }
+  .toggle-btn {
+    padding: 9px 14px; font-size: 10px; letter-spacing: 1px;
+    cursor: pointer; font-family: 'Courier New', monospace;
+    background: #0d0d0d; color: #555; border: none;
+    border-left: 1px solid #252525; transition: all .2s;
+  }
+  .toggle-btn.active { background: #2a0a14; color: #e94560; }
+  .section-body { padding: 14px; }
+
+  .auto-info { font-size: 10px; color: #555; line-height: 1.8; padding: 4px 0; }
+  .auto-info span { color: #777; }
+
+  .side-btns { display: flex; gap: 8px; margin-top: 6px; }
+  .side-btn {
+    flex: 1; padding: 9px; font-size: 11px; letter-spacing: 1px;
+    cursor: pointer; font-family: 'Courier New', monospace;
+    background: #0d0d0d; color: #aaa; border: 1px solid #333; transition: all .2s;
+  }
+  .side-btn.active { background: #e94560; color: white; border-color: #e94560; }
+
+  #btnGen {
+    margin-top: 20px; width: 100%; padding: 13px;
+    background: #e94560; color: white; border: none;
+    font-size: 13px; letter-spacing: 3px; cursor: pointer;
+    font-family: 'Courier New', monospace; font-weight: bold; transition: background .2s;
+  }
+  #btnGen:disabled { background: #3a3a3a; cursor: not-allowed; }
+
+  .error {
+    margin-top: 12px; padding: 10px; background: #2a0000;
+    border-left: 3px solid #e94560; font-size: 11px; color: #ff6b6b;
+  }
+
+  .result-card {
+    background: #1a1a1a; border: 1px solid #222;
+    border-left: 4px solid #00b894; padding: 22px; display: none;
+  }
+  .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .result-title { font-size: 11px; color: #00b894; letter-spacing: 2px; }
+  #btnCopy {
+    padding: 7px 16px; background: #0d0d0d; color: #aaa; border: 1px solid #333;
+    cursor: pointer; font-size: 11px; letter-spacing: 1px;
+    font-family: 'Courier New', monospace; transition: all .2s;
+  }
+  #btnCopy.copied { background: #00b894; color: white; border-color: #00b894; }
+
+  pre#output {
+    background: #080808; padding: 16px; overflow-x: auto; font-size: 11px;
+    line-height: 1.65; color: #8dcc8d; white-space: pre-wrap;
+    word-break: break-word; border: 1px solid #1a1a1a;
+  }
+  .hint {
+    margin-top: 14px; padding: 11px; background: #0a1a0a;
+    border-left: 3px solid #00b894; font-size: 10px; color: #666; line-height: 1.9;
+  }
+  .hint strong { color: #00b894; }
+  code { color: #e94560; }
+  #placeholder {
+    background: #0f0f0f; border: 1px dashed #222;
+    padding: 20px; text-align: center; font-size: 12px; color: #444;
+  }
+  #imgPreview {
+    margin-top: 8px; max-width: 140px; height: 85px;
+    object-fit: cover; border: 1px solid #333; display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">⚙ CHATARRA</div>
+  <div>
+    <h1>Agente Web Updater</h1>
+    <p>GENERA HTML PARA NUEVOS BLOQUES DE JUEGOS</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <div class="card-title">[ DATOS DEL NUEVO JUEGO ]</div>
+
+    <label>URL DEL JUEGO *</label>
+    <input id="gameUrl" placeholder="https://josegarciamoreno.github.io/.../romanus.html">
+
+    <label>URL DE LA JAM *</label>
+    <input id="jamUrl" placeholder="https://onehourgamejam.com/?page=jam&jam=573">
+
+    <!-- ── Sección Datos ── -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-label">📋 NOMBRE · TEMA · FECHA</div>
+        <div class="toggle-btns">
+          <button class="toggle-btn active" id="tDataAuto"   onclick="setDataMode('auto')">🔍 AUTOMÁTICO</button>
+          <button class="toggle-btn"        id="tDataManual" onclick="setDataMode('manual')">✏️ MANUAL</button>
+        </div>
+      </div>
+      <div class="section-body">
+        <div id="dataAutoPanel">
+          <div class="auto-info">
+            El agente buscará en la página de la jam:<br>
+            <span>→ Nombre del juego &nbsp;·&nbsp; Tema &nbsp;·&nbsp; Fecha</span>
+          </div>
+          <label>PISTA: NOMBRE DEL JUEGO (opcional)</label>
+          <input id="gameNameHint" placeholder="Circus Romanus  — déjalo vacío si no lo sabes">
+        </div>
+        <div id="dataManualPanel" style="display:none">
+          <div class="row2">
+            <div>
+              <label>NOMBRE DEL JUEGO *</label>
+              <input id="gameNameManual" placeholder="Circus Romanus">
+            </div>
+            <div>
+              <label>TEMA DE LA JAM *</label>
+              <input id="themeManual" placeholder="Circus">
+            </div>
+          </div>
+          <label>FECHA *</label>
+          <input id="dateManual" placeholder="April 18th 2026">
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Sección Imagen ── -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-label">🖼️ IMAGEN DEL JUEGO</div>
+        <div class="toggle-btns">
+          <button class="toggle-btn active" id="tImgAuto"   onclick="setImgMode('auto')">🔍 AUTOMÁTICO</button>
+          <button class="toggle-btn"        id="tImgManual" onclick="setImgMode('manual')">✏️ MANUAL</button>
+        </div>
+      </div>
+      <div class="section-body">
+        <div id="imgAutoPanel">
+          <div class="auto-info">
+            Usará el patrón de onehourgamejam.com:<br>
+            <span>→ onehourgamejam.com/data/jams/jam_<strong>NNN</strong>/cyclopi.png</span>
+          </div>
+        </div>
+        <div id="imgManualPanel" style="display:none">
+          <label>URL DE LA IMAGEN *</label>
+          <input id="imgUrlManual" placeholder="https://..." oninput="previewImg(this.value)">
+          <img id="imgPreview" alt="preview">
+        </div>
+      </div>
+    </div>
+
+    <!-- Posición imagen -->
+    <label>EL ÚLTIMO BLOQUE TENÍA LA IMAGEN A LA...</label>
+    <div class="side-btns">
+      <button class="side-btn" id="btnLeft"  onclick="setSide('left')">◀ IZQUIERDA</button>
+      <button class="side-btn active" id="btnRight" onclick="setSide('right')">DERECHA ▶</button>
+    </div>
+
+    <div id="errorMsg" class="error" style="display:none"></div>
+    <button id="btnGen" onclick="generate()">⚙ GENERAR BLOQUE HTML</button>
+  </div>
+
+  <div id="placeholder">📦 Rellena los datos y pulsa <strong>GENERAR</strong> para obtener el bloque listo para pegar.</div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <div class="result-title">✓ [ BLOQUE GENERADO – LISTO PARA COPIAR ]</div>
+      <button id="btnCopy" onclick="copyCode()">COPIAR</button>
+    </div>
+    <pre id="output"></pre>
+    <div class="hint">
+      <strong>📋 INSTRUCCIONES:</strong><br>
+      1. Copia el bloque &nbsp;·&nbsp; 2. Revísalo en Bluefish/Geany &nbsp;·&nbsp; 3. Pégalo en tu <code>index.html</code> tras el último bloque &nbsp;·&nbsp; 4. Commit y push a GitHub
+    </div>
+  </div>
+</div>
+
+<script>
+let lastImageSide = 'right';
+let dataMode = 'auto';
+let imgMode  = 'auto';
+
+function setSide(side) {
+  lastImageSide = side;
+  document.getElementById('btnLeft').classList.toggle('active', side === 'left');
+  document.getElementById('btnRight').classList.toggle('active', side === 'right');
+}
+function setDataMode(mode) {
+  dataMode = mode;
+  document.getElementById('tDataAuto').classList.toggle('active', mode === 'auto');
+  document.getElementById('tDataManual').classList.toggle('active', mode === 'manual');
+  document.getElementById('dataAutoPanel').style.display   = mode === 'auto'   ? '' : 'none';
+  document.getElementById('dataManualPanel').style.display = mode === 'manual' ? '' : 'none';
+}
+function setImgMode(mode) {
+  imgMode = mode;
+  document.getElementById('tImgAuto').classList.toggle('active', mode === 'auto');
+  document.getElementById('tImgManual').classList.toggle('active', mode === 'manual');
+  document.getElementById('imgAutoPanel').style.display   = mode === 'auto'   ? '' : 'none';
+  document.getElementById('imgManualPanel').style.display = mode === 'manual' ? '' : 'none';
+}
+function previewImg(url) {
+  const img = document.getElementById('imgPreview');
+  img.style.display = url.startsWith('http') ? 'block' : 'none';
+  if (url.startsWith('http')) img.src = url;
+}
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = '⚠ ' + msg; el.style.display = 'block';
+}
+function hideError() { document.getElementById('errorMsg').style.display = 'none'; }
+
+async function generate() {
+  const gameUrl = document.getElementById('gameUrl').value.trim();
+  const jamUrl  = document.getElementById('jamUrl').value.trim();
+  hideError();
+  if (!gameUrl || !jamUrl) { showError('Introduce la URL del juego y la URL de la jam.'); return; }
+  if (dataMode === 'manual') {
+    if (!document.getElementById('gameNameManual').value.trim() ||
+        !document.getElementById('themeManual').value.trim() ||
+        !document.getElementById('dateManual').value.trim()) {
+      showError('En modo manual rellena nombre, tema y fecha.'); return;
+    }
+  }
+  if (imgMode === 'manual' && !document.getElementById('imgUrlManual').value.trim()) {
+    showError('En modo manual introduce la URL de la imagen.'); return;
+  }
+
+  const btn = document.getElementById('btnGen');
+  btn.disabled = true;
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('resultCard').style.display  = 'none';
+
+  const jamMatch  = jamUrl.match(/jam=(\d+)/);
+  const jamNumber = jamMatch ? jamMatch[1] : '???';
+  const isOHGJ    = jamUrl.includes('onehourgamejam.com');
+  const newSide   = lastImageSide === 'left' ? 'right' : 'left';
+
+  const gameNameHint   = document.getElementById('gameNameHint').value.trim();
+  const gameNameManual = dataMode === 'manual' ? document.getElementById('gameNameManual').value.trim() : '';
+  const themeManual    = dataMode === 'manual' ? document.getElementById('themeManual').value.trim() : '';
+  const dateManual     = dataMode === 'manual' ? document.getElementById('dateManual').value.trim() : '';
+  const imgUrlManual   = imgMode  === 'manual' ? document.getElementById('imgUrlManual').value.trim() : '';
+  const imgAutoUrl     = isOHGJ && jamNumber !== '???' ? `https://onehourgamejam.com/data/jams/jam_${jamNumber}/cyclopi.png` : '';
+
+  const systemPrompt = `Eres un asistente que genera bloques HTML para la web de Chatarra Estudio.
+${dataMode === 'auto' ? 'Usa web_search para buscar la página de la jam y extraer el nombre del juego, el tema y la fecha.' : ''}
+
+Genera el bloque HTML con esta estructura EXACTA:
+
+Cuando imagen va a la IZQUIERDA:
+<!-- –– espacio sin espacio––-->
+<!-- –– Abre bloque imagen a izquierda de juejos: imagen + texto––-->
+<div class="contenido">
+  <!-- –– imagen ––--> <a href="URL_JUEGO" target="_blank"><img style="width: 350px" src="URL_IMAGEN" alt="NOMBRE_JUEGO" title="NOMBRE_JUEGO"></a>
+  <!-- –– texto ––-->
+  <p style="width: 350px;"> Juegos Chatarra Estudio (Video Games):<br>
+    Game´s name: NOMBRE_JUEGO<br>
+    Game Jam: <a href="URL_JAM" target="_blank">NOMBRE_JAM</a><br>
+    Theme: TEMA<br>
+    Date: FECHA<br>
+    Play / Jugar:&nbsp; <a href="URL_JUEGO" target="_blank">NOMBRE_JUEGO</a><br>
+    Proyecto: Plantilla básica General<br>
+    Producción: unas 3 horas: imagen + IA ;).&nbsp; </p>
+</div>
+<!-- –– cierro bloque izquierda de juejos: texto + imagen ––-->
+
+Cuando imagen va a la DERECHA:
+<!-- –– espacio sin espacio––-->
+<!-- –– Abre bloque imagen a derecha de juejos: texto + imagen ––-->
+<div class="contenido">
+  <!-- –– texto ––-->
+  <p style="width: 350px;"> Juegos Chatarra Estudio (Video Games):<br>
+    Game´s name: NOMBRE_JUEGO<br>
+    Game Jam: <a href="URL_JAM" target="_blank">NOMBRE_JAM</a><br>
+    Theme: TEMA<br>
+    Date: FECHA<br>
+    Play / Jugar:&nbsp; <a href="URL_JUEGO" target="_blank">NOMBRE_JUEGO</a><br>
+    Proyecto: Plantilla básica General<br>
+    Producción: unas 3 horas: imagen + IA ;).&nbsp; </p>
+  <!-- –– imagen ––--> <a href="URL_JUEGO" target="_blank"><img style="width: 350px" src="URL_IMAGEN" alt="NOMBRE_JUEGO" title="NOMBRE_JUEGO"></a>
+</div>
+<!-- –– cierro bloque derecha de juejos: texto + imagen ––-->
+
+Responde ÚNICAMENTE con el HTML, sin explicaciones, sin markdown, sin backticks.`;
+
+  let userMsg = `Genera el bloque HTML:
+URL del juego: ${gameUrl}
+URL de la jam: ${jamUrl}
+Número de jam: ${jamNumber}
+Es onehourgamejam.com: ${isOHGJ ? 'SÍ' : 'NO'}
+La imagen va a la: ${newSide === 'left' ? 'IZQUIERDA' : 'DERECHA'}
+`;
+
+  if (dataMode === 'manual') {
+    userMsg += `Nombre: ${gameNameManual}\nTema: ${themeManual}\nFecha: ${dateManual}\n`;
+  } else {
+    if (gameNameHint) userMsg += `Pista nombre: ${gameNameHint}\n`;
+    userMsg += `Busca en la jam el nombre del juego, tema y fecha.\n`;
+  }
+
+  userMsg += imgMode === 'manual'
+    ? `URL imagen: ${imgUrlManual}\n`
+    : `URL imagen: ${imgAutoUrl || 'patrón onehourgamejam.com/data/jams/jam_' + jamNumber + '/cyclopi.png'}\n`;
+
+  const useSearch = dataMode === 'auto';
+  const tools = useSearch ? [{ type: 'web_search_20250305', name: 'web_search' }] : [];
+
+  try {
+    btn.textContent = useSearch ? '🔍 BUSCANDO EN LA JAM...' : '⚙ GENERANDO BLOQUE...';
+    const body = {
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 2000,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userMsg }]
+    };
+    if (tools.length) body.tools = tools;
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await resp.json();
+    const text = (data.content || []).filter(i => i.type === 'text').map(i => i.text).join('\n').trim();
+    document.getElementById('output').textContent = text;
+    document.getElementById('resultCard').style.display = 'block';
+    document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+  } catch(e) {
+    showError('Error al conectar con la API. Inténtalo de nuevo.');
+    document.getElementById('placeholder').style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '⚙ GENERAR BLOQUE HTML';
+  }
+}
+
+function copyCode() {
+  const text = document.getElementById('output').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('btnCopy');
+    btn.textContent = '✓ COPIADO!'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'COPIAR'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+</script>
+</body>
+</html>
